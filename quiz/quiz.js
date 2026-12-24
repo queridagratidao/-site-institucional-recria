@@ -79,7 +79,7 @@ var OFERTAS = {
   site: chamar('Site completo, com pagamento facilitado', 'Quero o site completo'),
   calendarioPro: chamar('Calendário de conteúdo personalizado', 'Quero o calendário personalizado'),
   social: chamar('Social media Recria', 'Quero o pacote de social media'),
-  mentoria: chamar('Mentoria Recria (mediante aplicação)', 'Quero aplicar para a mentoria')
+  mentoria: pg('Mentoria Recria', 'mentoria-recria')
 };
 
 /* Quiz geral (link sem ?c=): a primeira resposta escolhe o tema e o resto segue como no quiz daquele tema. */
@@ -103,7 +103,7 @@ function direcionar(slug, momento, verba, jeito) {
     return { caminho: 'Curso', itens: [o.ads, o.comunidade, e] };
   }
   if (jeito === 1) {
-    if (verba >= 4 && momento !== 0) return { caminho: 'Mentoria', itens: [o.mentoria, o.diagnostico] };
+    if (verba >= 4 && momento !== 0) return { caminho: 'Mentoria', itens: [o.diagnostico, o.mentoria] };
     return { caminho: 'Consultoria', itens: [o.diagnostico, e] };
   }
   /* quero que façam por mim */
@@ -128,7 +128,7 @@ if (typeof document !== 'undefined') (function () {
   var params = new URLSearchParams(location.search);
   var slug = params.get('c');
   var geral = !TEMAS[slug], T, lead, passo = 0, resp = [], perguntas, necessidade;
-  var primeira = ['O que mais pesa no seu negócio hoje?', NECESSIDADES.map(function (n) { return n[1]; })];
+  var primeira = ['O que mais te incomoda no seu negócio hoje?', NECESSIDADES.map(function (n) { return n[1]; })];
   function montar(novo) {
     slug = novo; T = TEMAS[slug];
     perguntas = [['Qual é o momento do seu negócio?', MOMENTOS], T.dor, T.desejo,
@@ -209,7 +209,7 @@ if (typeof document !== 'undefined') (function () {
     var box = $('indicacoes'); box.textContent = '';
     r.itens.forEach(function (x, i) {
       var c = el('div', null, 'card');
-      c.appendChild(el('div', i === 0 ? 'Comece por aqui' : 'Outra possibilidade', 'kick'));
+      c.appendChild(el('div', i === 0 ? 'Comece por aqui' : 'Se quiser ir além', 'kick'));
       c.appendChild(el('h3', x.nome));
       var a = el('a', x.contato ? 'Falar por e-mail' : 'Quero conhecer', 'btn'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener';
       c.appendChild(a);
