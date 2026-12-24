@@ -82,6 +82,17 @@ var OFERTAS = {
   mentoria: chamar('Mentoria Recria (mediante aplicação)', 'Quero aplicar para a mentoria')
 };
 
+/* Quiz geral (link sem ?c=): a primeira resposta escolhe o tema e o resto segue como no quiz daquele tema. */
+var NECESSIDADES = [
+  ['instagram', 'Ainda não tenho Instagram no negócio'], ['instagram-vendas', 'Tenho Instagram, mas ele não vende'],
+  ['site', 'Ainda não tenho site'], ['site-vendas', 'Tenho site, mas ele quase não traz contato'],
+  ['google', 'Quero aparecer melhor no Google e no mapa'], ['consultoria', 'Minhas vendas travaram e preciso de um plano'],
+  ['mentoria', 'Quero crescer com alguém acompanhando de perto'], ['aprender', 'Quero aprender investindo pouco'],
+  ['anuncios', 'Quero atrair clientes com anúncios'], ['social-media', 'Meu perfil vive parado por falta de tempo'],
+  ['atendimento', 'Demoro para responder e perco oportunidades'], ['base', 'Meus clientes antigos não voltam'],
+  ['esteira', 'Tenho poucas opções para oferecer aos clientes']
+];
+
 /* momento 0..3, verba 0..6, jeito 0..2. Devolve o caminho e as indicações, a principal primeiro. */
 function direcionar(slug, momento, verba, jeito) {
   var T = TEMAS[slug], e = EBOOKS[T.ebook], o = OFERTAS;
@@ -111,17 +122,27 @@ function direcionar(slug, momento, verba, jeito) {
   return { caminho: 'Pacote de marketing', itens: T.social ? [o.social, o.pacote, o.mentoria] : [o.pacote, T.site ? o.site : o.social, o.mentoria] };
 }
 
-if (typeof module !== 'undefined') module.exports = { TEMAS: TEMAS, direcionar: direcionar, MOMENTOS: MOMENTOS, VERBAS: VERBAS, JEITOS: JEITOS };
+if (typeof module !== 'undefined') module.exports = { NECESSIDADES: NECESSIDADES, TEMAS: TEMAS, direcionar: direcionar, MOMENTOS: MOMENTOS, VERBAS: VERBAS, JEITOS: JEITOS };
 if (typeof document !== 'undefined') (function () {
   var $ = function (id) { return document.getElementById(id); };
   var params = new URLSearchParams(location.search);
   var slug = params.get('c');
-  if (!TEMAS[slug]) slug = 'consultoria';
-  var T = TEMAS[slug], lead, passo = 0, resp = [];
-  var perguntas = [['Qual é o momento do seu negócio?', MOMENTOS], T.dor, T.desejo,
-    ['Quanto você consegue investir em marketing hoje?', VERBAS], ['Como você prefere avançar?', JEITOS]];
-  $('tema').textContent = T.t;
-  document.title = T.t + ' · Quiz Agência Recria';
+  var geral = !TEMAS[slug], T, lead, passo = 0, resp = [], perguntas, necessidade;
+  var primeira = ['O que mais pesa no seu negócio hoje?', NECESSIDADES.map(function (n) { return n[1]; })];
+  function montar(novo) {
+    slug = novo; T = TEMAS[slug];
+    perguntas = [['Qual é o momento do seu negócio?', MOMENTOS], T.dor, T.desejo,
+      ['Quanto você consegue investir em marketing hoje?', VERBAS], ['Como você prefere avançar?', JEITOS]];
+  }
+  if (geral) {
+    perguntas = [primeira, null, null, null, null, null];
+    $('chamada').textContent = 'Descubra o melhor caminho para o seu negócio. Responda 6 perguntas rápidas e receba uma indicação para o seu momento.';
+    document.title = 'Quiz · Agência Recria';
+  } else {
+    montar(slug);
+    $('tema').textContent = T.t;
+    document.title = T.t + ' · Quiz Agência Recria';
+  }
 
   function el(tag, texto, classe) { var x = document.createElement(tag); if (texto) x.textContent = texto; if (classe) x.className = classe; return x; }
   function mostrar(id) { ['inicio', 'perguntas', 'resultado'].forEach(function (s) { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
@@ -132,7 +153,7 @@ if (typeof document !== 'undefined') (function () {
   function enviar(campos) {
     if (!SCRIPT_URL) return;
     var d = { id: lead.id, quiz: slug, checklist: T.n, nome: seguro(lead.nome), email: seguro(lead.email), whatsapp: seguro(lead.whatsapp),
-      consentimento: 'sim', etapa: campos ? 'fim' : 'inicio', utm: seguro(location.search.replace(/^\?/, '')), pagina: location.href };
+      consentimento: 'sim', etapa: campos ? 'fim' : 'inicio', utm: seguro((geral ? 'quiz-geral ' : '') + location.search.replace(/^\?/, '')), pagina: location.href };
     for (var c in campos || {}) d[c] = campos[c];
     fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) }).catch(function () {});
   }
@@ -148,7 +169,7 @@ if (typeof document !== 'undefined') (function () {
     if (!$('aceite').checked) { st.textContent = 'Marque o aceite para continuar.'; return; }
     st.textContent = '';
     lead = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), nome: nome, email: email, whatsapp: zap };
-    enviar();
+    if (!geral) enviar();
     if (typeof fbq !== 'undefined') fbq('track', 'Lead');
     mostrar('perguntas'); pergunta();
   });
@@ -160,10 +181,19 @@ if (typeof document !== 'undefined') (function () {
     box.textContent = '';
     p[1].forEach(function (op, i) {
       var b = el('button', op, 'op'); b.type = 'button';
-      b.onclick = function () { resp[passo] = i; passo++; if (passo < perguntas.length) pergunta(); else fim(); };
+      b.onclick = function () {
+        if (geral && passo === 0) escolher(i); else resp[geral ? passo - 1 : passo] = i;
+        passo++; if (passo < perguntas.length) pergunta(); else fim();
+      };
       box.appendChild(b);
     });
     $('voltar').hidden = passo === 0;
+  }
+  /* Trocar de necessidade descarta as respostas do tema anterior. */
+  function escolher(i) {
+    if (necessidade === i) return;
+    necessidade = i; resp = []; montar(NECESSIDADES[i][0]); perguntas.unshift(primeira);
+    enviar();
   }
   $('voltar').onclick = function () { passo--; pergunta(); };
 
