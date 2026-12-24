@@ -1,7 +1,6 @@
 /* Recria · quiz dos checklists. Dados, regra de direcionamento e tela.
-   Os leads vão para o mesmo Apps Script das páginas de checklist (aba "Checklist IG isca digital" da _CRM Central).
-   Ele guarda nome, WhatsApp, e-mail, canal, utm e página (até 300 caracteres cada): o quiz vai no canal e as respostas no utm. */
-var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxK49qjUkfUXrychsj5NKQ4ZmgLBkhXpCY1eOaMxNLMsmyLRMzy5o_7Na5FLSv7-ihz/exec';
+   Os leads vão para a planilha própria do quiz (apps-script-quiz.gs), uma aba por checklist. */
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby9760ZXnIre0fVUjAOh5C8ghZDP2P2LnIASPx90gmYKzBxvuARFa3h17YXEPnbDxOuvg/exec';
 
 var SITE = 'https://www.agenciarecria.com.br/';
 
@@ -130,14 +129,10 @@ if (typeof document !== 'undefined') (function () {
   /* Texto começando com = + - @ viraria fórmula na planilha. */
   function seguro(v) { return String(v || '').replace(/^[=+\-@\s]+/, ''); }
 
-  function enviar(canal, respostas, campos) {
+  function enviar(campos) {
     if (!SCRIPT_URL) return;
-    var num = (T.n < 10 ? '0' : '') + T.n;
-    var d = { canal: ('Quiz ' + num + ' ' + T.t + ' | ' + canal).slice(0, 300), nome: seguro(lead.nome), email: seguro(lead.email),
-      whatsapp: seguro(lead.whatsapp), utm: (respostas || seguro(location.search.replace(/^\?/, ''))).slice(0, 300), pagina: location.href };
-    /* Campos separados para a planilha própria do quiz (apps-script-quiz.gs). O script antigo ignora o que não conhece. */
-    var extra = { id: lead.id, quiz: slug, checklist: T.n, consentimento: 'sim', etapa: campos ? 'fim' : 'inicio' };
-    for (var k in extra) d[k] = extra[k];
+    var d = { id: lead.id, quiz: slug, checklist: T.n, nome: seguro(lead.nome), email: seguro(lead.email), whatsapp: seguro(lead.whatsapp),
+      consentimento: 'sim', etapa: campos ? 'fim' : 'inicio', utm: seguro(location.search.replace(/^\?/, '')), pagina: location.href };
     for (var c in campos || {}) d[c] = campos[c];
     fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) }).catch(function () {});
   }
@@ -153,7 +148,7 @@ if (typeof document !== 'undefined') (function () {
     if (!$('aceite').checked) { st.textContent = 'Marque o aceite para continuar.'; return; }
     st.textContent = '';
     lead = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), nome: nome, email: email, whatsapp: zap };
-    enviar('Começou');
+    enviar();
     if (typeof fbq !== 'undefined') fbq('track', 'Lead');
     mostrar('perguntas'); pergunta();
   });
@@ -176,10 +171,8 @@ if (typeof document !== 'undefined') (function () {
     var r = direcionar(slug, resp[0], resp[3], resp[4]);
     var brinde = 'presentes/checklist-' + (T.brinde < 10 ? '0' : '') + T.brinde + '.pdf';
     var indicado = r.itens.length ? r.itens[0].nome : 'Checklist gratuito: ' + CHECKLISTS[T.brinde];
-    enviar('Terminou | Indicado: ' + indicado, ['Momento: ' + MOMENTOS[resp[0]], 'Dor: ' + T.dor[1][resp[1]], 'Quer: ' + T.desejo[1][resp[2]],
-      'Verba: ' + VERBAS[resp[3]], 'Jeito: ' + JEITOS[resp[4]]].join(' | '),
-      { momento: MOMENTOS[resp[0]], dor: T.dor[1][resp[1]], desejo: T.desejo[1][resp[2]], investimento: VERBAS[resp[3]],
-        preferencia: JEITOS[resp[4]], caminho: r.caminho, indicacao: r.itens.length ? r.itens.map(function (x) { return x.nome; }).join(' | ') : indicado });
+    enviar({ momento: MOMENTOS[resp[0]], dor: T.dor[1][resp[1]], desejo: T.desejo[1][resp[2]], investimento: VERBAS[resp[3]],
+      preferencia: JEITOS[resp[4]], caminho: r.caminho, indicacao: r.itens.length ? r.itens.map(function (x) { return x.nome; }).join(' | ') : indicado });
     $('saudacao').textContent = lead.nome.split(' ')[0] + ', este é o seu direcional';
     $('leitura').textContent = 'Você contou que o seu momento é "' + MOMENTOS[resp[0]].toLowerCase() + '" e que o que você mais quer é "' +
       T.desejo[1][resp[2]].toLowerCase() + '". Com o que você pode investir hoje, este é o caminho que faz mais sentido.';
