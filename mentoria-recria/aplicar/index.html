@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aplicação · Mentoria Recria</title>
+<meta name="description" content="Aplique para a Mentoria Recria.">
+<link rel="icon" href="../../assets/icone.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../lp.css">
+<style>
+[hidden]{display:none!important}
+section{min-height:100vh}
+.op{display:block;width:100%;max-width:560px;margin:0 auto 12px;padding:18px 20px;text-align:left;font:inherit;color:#eee7d6;background:rgba(201,162,78,.07);border:1px solid rgba(201,162,78,.5);border-radius:8px;cursor:pointer}
+.op:hover,.op:focus{border-color:var(--ouro);background:rgba(201,162,78,.2)}
+.voltar{background:none;border:0;color:#b8ad96;font:inherit;text-decoration:underline;cursor:pointer;margin-top:10px}
+#indicacoes{max-width:640px;margin:26px auto}
+#indicacoes .card{margin-bottom:16px;text-align:center}
+#indicacoes h3{margin-bottom:14px}
+.direct{display:block;margin-top:12px;color:var(--ouro2);font-size:15px}
+.aceite{flex-direction:row!important;align-items:flex-start;gap:10px!important;font-size:14px!important}
+.aceite input{width:auto!important;margin-top:5px}
+</style>
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,"script","https://connect.facebook.net/en_US/fbevents.js");
+fbq("init","2122997488598240");fbq("track","PageView");
+</script>
+<!-- Fim Meta Pixel -->
+</head><body class="escuro">
+
+<section class="dark" id="inicio"><div class="wrap center">
+<img class="logo" src="../../assets/logo.png" alt="Agência Recria">
+<div class="kick">Mentoria Recria</div>
+<h1>Aplique para a <em>mentoria</em></h1>
+<p class="sub">Responda 4 perguntas rápidas sobre o seu negócio e veja a condição disponível neste mês.</p>
+<form class="lead-form" id="leadForm" novalidate>
+<input type="text" id="nome" placeholder="Seu nome" autocomplete="name" aria-label="Seu nome">
+<input type="email" id="email" placeholder="Seu melhor e-mail" autocomplete="email" aria-label="Seu e-mail">
+<input type="tel" id="whatsapp" placeholder="WhatsApp com DDD" autocomplete="tel" inputmode="tel" aria-label="Seu WhatsApp">
+<label class="aceite"><input type="checkbox" id="aceite"><span>Aceito que a Agência Recria guarde os meus dados e respostas e entre em contato por e-mail e WhatsApp sobre a mentoria e conteúdos. Posso pedir para sair quando quiser, por amandarecria@gmail.com. O site usa cookies de anúncios.</span></label>
+<button type="submit" class="btn">Começar a aplicação</button>
+<p class="form-status" id="formStatus" role="status" style="color:#ff8a8a"></p>
+</form>
+</div></section>
+
+<section class="dark" id="perguntas" hidden><div class="wrap center">
+<div class="kick" id="contador"></div>
+<h2 id="pergunta"></h2>
+<div id="opcoes"></div>
+<button type="button" class="voltar" id="voltar">Voltar</button>
+</div></section>
+
+<section class="dark" id="resultado" hidden><div class="wrap center">
+<div class="kick">Sua aplicação</div>
+<h2 id="saudacao"></h2>
+<p class="sub" id="leitura"></p>
+<div id="indicacoes"></div>
+</div></section>
+
+<footer>Agência Recria · <a href="mailto:amandarecria@gmail.com">amandarecria@gmail.com</a> · <a href="https://www.instagram.com/amandarecria" target="_blank" rel="noopener">@amandarecria</a> · <a href="https://www.agenciarecria.com.br">agenciarecria.com.br</a></footer>
+<script src="aplicar.js"></script>
+</body></html>
