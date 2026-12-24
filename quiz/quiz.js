@@ -93,8 +93,22 @@ var NECESSIDADES = [
   ['esteira', 'Tenho poucas opções para oferecer aos clientes']
 ];
 
+/* Preço de cada oferta, só para ordenar (não aparece na tela). Semana e mês contam pelo valor da parcela.
+   copy e calendarioPro não têm preço publicado: posição estimada. */
+var PRECOS = [[EBOOKS.calendario, 5], [EBOOKS.local, 10], [EBOOKS.ads, 10], [EBOOKS.esteira, 12], [EBOOKS.estrutura, 37], [EBOOKS.narrativas, 47],
+  [OFERTAS.comunidade, 47], [OFERTAS.diagnostico, 67], [OFERTAS.ads, 97], [OFERTAS.eupresa, 100], [OFERTAS.calendarioPro, 200], [OFERTAS.copy, 500],
+  [OFERTAS.social, 1000], [OFERTAS.pacote, 1500], [OFERTAS.site, 2000], [OFERTAS.mentoria, 5000]];
+PRECOS.forEach(function (x) { x[0].preco = x[1]; });
+
 /* momento 0..3, verba 0..6, jeito 0..2. Devolve o caminho e as indicações, a principal primeiro. */
+/* Padrão do resultado: no máximo duas ofertas pagas, da mais barata para a mais cara. O presente vem depois. */
 function direcionar(slug, momento, verba, jeito) {
+  var r = escolha(slug, momento, verba, jeito);
+  r.itens = r.itens.slice(0, 2).sort(function (a, b) { return a.preco - b.preco; });
+  return r;
+}
+
+function escolha(slug, momento, verba, jeito) {
   var T = TEMAS[slug], e = EBOOKS[T.ebook], o = OFERTAS;
   if (verba === 0) return { caminho: 'Presente gratuito', itens: [] };
   if (verba === 1) return { caminho: 'E-book', itens: [e] };
