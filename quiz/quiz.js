@@ -76,7 +76,7 @@ var OFERTAS = {
   eupresa: pg('Recria EUpresa: anúncios por semana, sem contrato', 'recria-eupresa'),
   pacote: pg('Pacote de Marketing Inicial', 'pacote-mkt-inicial'),
   copy: chamar('Textos do seu site (copy)', 'Quero a copy do meu site'),
-  site: chamar('Site completo, com pagamento facilitado', 'Quero o site completo'),
+  site: pg('Site feito pela Recria', 'eupresa-site'),
   calendarioPro: chamar('Calendário de conteúdo personalizado', 'Quero o calendário personalizado'),
   social: chamar('Social media Recria', 'Quero o pacote de social media'),
   mentoria: pg('Mentoria Recria', 'mentoria-recria')
